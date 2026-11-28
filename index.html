@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PinDesk — Pin Any Desktop Window. Zero Screen Recording.</title>
+  <meta
+    name="description"
+    content="Download PinDesk for macOS, Windows, and Linux. Pin, lock, tuck, and spatially arrange any desktop window with zero screen recording and signed automatic updates."
+  />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <style>
+    :root {
+      --bg: #0b0d11;
+      --surface: #111620;
+      --surface-2: #151b28;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --subtle: #71717a;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.42);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 50% -120px, rgba(245, 158, 11, 0.14), transparent 70%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 13, 17, 0.85);
+      backdrop-filter: blur(12px);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .pill-emerald {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #6ee7b7;
+    }
+    .pill-amber {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 44px;
+      text-align: center;
+    }
+    .hero-badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 auto 16px;
+      max-width: 780px;
+      font-size: clamp(34px, 5.2vw, 54px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+    }
+    h1 span { color: var(--amber); }
+    .hero-sub {
+      margin: 0 auto 30px;
+      max-width: 640px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--amber);
+      color: #09090b;
+      border: 1px solid #fbbf24;
+      box-shadow: 0 8px 28px rgba(245, 158, 11, 0.24);
+    }
+    .btn-primary:hover { background: #fbbf24; }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+    }
+    .btn-secondary:hover {
+      border-color: var(--amber-border);
+      background: var(--surface-2);
+    }
+    .hero-meta {
+      font-size: 12px;
+      color: var(--subtle);
+      font-family: var(--mono);
+    }
+
+    /* Showcase */
+    .showcase {
+      margin: 36px auto 0;
+      max-width: 1000px;
+    }
+    .screen-frame {
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      padding: 8px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+    }
+    .screen-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+    .hud-preview {
+      margin: 18px auto 0;
+      max-width: 440px;
+      text-align: center;
+    }
+    .hud-preview img {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+    }
+    .hud-caption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Download Grid */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .card.recommended {
+      border-color: var(--amber-border);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .os-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .card-desc {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dl-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #0d1118;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dl-item:hover {
+      border-color: var(--amber-border);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .dl-item.primary-dl {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+      color: #fde68a;
+    }
+    .dl-size {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .card-note {
+      font-size: 11px;
+      color: var(--subtle);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    /* Release bar */
+    .release-bar {
+      margin-top: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0e131c;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .release-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .release-links a {
+      color: #fcd34d;
+      border-bottom: 1px dashed rgba(252, 211, 77, 0.45);
+    }
+    .release-links a:hover { color: #fde68a; }
+
+    /* Features */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .feature-card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px;
+    }
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #0d1118;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { font-weight: 600; color: var(--text); }
+    td { color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 44px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="assets/icon.png" alt="PinDesk icon" />
+        <span>PinDesk</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#download">Download</a>
+        <a href="#auto-update">Auto-Updates</a>
+        <a href="#features">Features</a>
+        <a href="#compatibility">OS Matrix</a>
+      </nav>
+      <span class="pill pill-emerald">Zero Screen Recording</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="container hero">
+      <div class="hero-badges">
+        <span id="version-badge" class="pill pill-amber">Latest Release</span>
+        <span class="pill pill-emerald">Ed25519 Signed Auto-Updates</span>
+      </div>
+      <h1>Pin any desktop window.<br /><span>Zero screen recording.</span></h1>
+      <p class="hero-sub">
+        PinDesk is a ~11 MB native Tauri v2 &amp; Rust utility for macOS, Windows, and Linux.
+        Pin, lock, edge-peek, and spatially arrange real third-party windows without pixel capture or Screen Recording permissions.
+      </p>
+
+      <div class="hero-cta">
+        <a id="hero-download-btn" href="#download" class="btn btn-primary">
+          <span id="hero-download-label">Download PinDesk</span>
+        </a>
+        <a href="#download" class="btn btn-secondary">All Platforms &amp; Checksums</a>
+      </div>
+      <div id="hero-meta" class="hero-meta">
+        Loading latest release metadata from GitHub Releases...
+      </div>
+
+      <div class="showcase">
+        <div class="screen-frame">
+          <img
+            src="assets/pindesk-studio.png"
+            alt="PinDesk Studio showing multi-monitor Spatial Display Map, Live Pin Inspector, and Active Pin Queue"
+          />
+        </div>
+        <div class="hud-preview">
+          <img
+            src="assets/pindesk-hud.png"
+            alt="PinDesk Adaptive Floating Pin Dock HUD"
+          />
+          <div class="hud-caption">
+            Adaptive Always-On-Top Floating Pin Dock HUD — summon, peek/tuck, or unpin from any workspace.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="download">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Download PinDesk</h2>
+            <p class="section-sub">
+              Choose your operating system below. Download links update automatically on every new release.
+            </p>
+          </div>
+          <span id="release-date-pill" class="pill pill-amber">Checking latest build...</span>
+        </div>
+
+        <div class="download-grid">
+          <article id="card-macos" class="card">
+            <div>
+              <div class="card-top">
+                <h3 class="os-title">macOS</h3>
+                <span class="pill pill-amber">Apple Silicon</span>
+              </div>
+              <p class="card-desc">
+                Native AppKit &amp; Accessibility (AXUIElement) engine with Active-Raise Guard, Position Lock, Edge Peek, and Floating HUD.
+              </p>
+            </div>
+            <div class="dl-list" id="dl-macos">
+              <a class="dl-item primary-dl" href="https://github.com/minrahim1999/pindesk-releases/releases/latest">
+                <span>Download .dmg Installer</span>
+                <span class="dl-size">arm64</span>
+              </a>
+            </div>
+            <div class="card-note">
+              First launch: grant <strong>Accessibility</strong> in System Settings. Screen Recording is never requested.
+            </div>
+          </article>
+
+          <article id="card-windows" class="card">
+            <div>
+              <div class="card-top">
+                <h3 class="os-title">Windows</h3>
+                <span class="pill pill-amber">x64</span>
+              </div>
+              <p class="card-desc">
+                Native Win32 <code>HWND_TOPMOST</code>, DWM invisible-border compensation, Ghost Opacity (<code>WS_EX_LAYERED</code>), and Click-Through.
+              </p>
+            </div>
+            <div class="dl-list" id="dl-windows">
+              <a class="dl-item primary-dl" href="https://github.com/minrahim1999/pindesk-releases/releases/latest">
+                <span>Download .exe Setup</span>
+                <span class="dl-size">NSIS x64</span>
+              </a>
+              <a class="dl-item" href="https://github.com/minrahim1999/pindesk-releases/releases/latest">
+                <span>Download .msi Installer</span>
+                <span class="dl-size">MSI x64</span>
+              </a>
+            </div>
+            <div class="card-note">
+              Supports silent in-place signed updates via built-in updater.
+            </div>
+          </article>
+
+          <article id="card-linux" class="card">
+            <div>
+              <div class="card-top">
+                <h3 class="os-title">Linux</h3>
+                <span class="pill pill-amber">X11 · Hyprland · Sway</span>
+              </div>
+              <p class="card-desc">
+                Pure-Rust X11 EWMH (<code>x11rb</code> + <code>_NET_WORKAREA</code>) plus native Hyprland and Sway IPC adapters.
+              </p>
+            </div>
+            <div class="dl-list" id="dl-linux">
+              <a class="dl-item primary-dl" href="https://github.com/minrahim1999/pindesk-releases/releases/latest">
+                <span>Download .AppImage</span>
+                <span class="dl-size">Universal x64</span>
+              </a>
+              <a class="dl-item" href="https://github.com/minrahim1999/pindesk-releases/releases/latest">
+                <span>Download .deb Package</span>
+                <span class="dl-size">Debian / Ubuntu</span>
+              </a>
+            </div>
+            <div class="card-note">
+              AppImage supports built-in Ed25519 signed auto-updates directly inside PinDesk.
+            </div>
+          </article>
+        </div>
+
+        <div class="release-bar">
+          <div id="release-summary">
+            Every release includes cryptographic updater signatures and SHA-256 checksums.
+          </div>
+          <div class="release-links">
+            <a id="link-checksums" href="https://github.com/minrahim1999/pindesk-releases/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a>
+            <a id="link-manifest" href="https://github.com/minrahim1999/pindesk-releases/releases/latest/download/latest.json">latest.json</a>
+            <a id="link-all-releases" href="https://github.com/minrahim1999/pindesk-releases/releases">All Releases</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="auto-update">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Automatic Signed Updates</h2>
+            <p class="section-sub">
+              Install once — PinDesk stays up to date automatically whenever a new release ships.
+            </p>
+          </div>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>1. Startup &amp; On-Demand Checks</h3>
+            <p>
+              Installed PinDesk apps check the signed <code>latest.json</code> manifest 5 seconds after launch and anytime from <strong>Engine &amp; Privacy → Check for Updates</strong>.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>2. Ed25519 Signature Verification</h3>
+            <p>
+              Every release bundle is cryptographically signed in CI. PinDesk verifies the signature against its embedded public key before touching any binary.
+            </p>
+          </div>
+          <div class="feature-card">
+            <h3>3. Clean In-Place Restart</h3>
+            <p>
+              Click <strong>Download &amp; Install</strong> to watch live download progress, cleanly restore pinned windows, apply the update, and relaunch.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Built for Multi-Monitor Power Users</h2>
+            <p class="section-sub">
+              Direct OS window manipulation wrapped in a focused spatial layout studio.
+            </p>
+          </div>
+        </div>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>6 Pin Behaviors</h3>
+            <p>Always On Top, Position Lock (auto-snap back), Edge Peek / Tuck, Ghost Translucent, Sticky Workspaces, and Companion Split.</p>
+          </div>
+          <div class="feature-card">
+            <h3>17 Position Styles + Canvas Drag</h3>
+            <p>4 PiP corners, 4 edge docks, 8 halves/thirds/center splits, plus drag-to-place, corner-resize, and exact X/Y/W/H custom slots.</p>
+          </div>
+          <div class="feature-card">
+            <h3>5 Multi-Pin Batch Layouts</h3>
+            <p>Organize multiple pinned apps in one click with Corner Cascade, Left/Right Rail, Bottom Shelf, Smart Grid, and Re-Snap All.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Profiles &amp; Auto-Pin on Launch</h3>
+            <p>Save multi-app pin recipes, edit app/title matchers, export/import JSON across machines, apply from the System Tray, or auto-pin on launch.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Configurable Global Hotkeys</h3>
+            <p>Collision-free defaults (<code>Ctrl+Alt+Shift+P / H / U</code>) that never hijack VS Code’s <code>⌘⇧P</code>, customizable live in settings.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Native Daily-Driver Ergonomics</h3>
+            <p>~11 MB native footprint, Launch at Login, Single-Instance lock, hide-to-tray when pins are active, and clean window restoration on quit.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="compatibility">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Cross-Platform Native Capability Matrix</h2>
+            <p class="section-sub">
+              Honest OS-native capabilities — never faked with pixel-mirroring or screen capture.
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Windows (Win32)</th>
+                <th>macOS (AXUIElement)</th>
+                <th>Linux X11 (EWMH)</th>
+                <th>Linux Wayland</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Zero Screen Recording</td>
+                <td>Yes (Win32 EnumWindows)</td>
+                <td>Yes (AXUIElement + NSWorkspace)</td>
+                <td>Yes (X11 EWMH x11rb)</td>
+                <td>Yes (Hyprland / Sway IPC)</td>
+              </tr>
+              <tr>
+                <td>Always-On-Top Pin</td>
+                <td>Native HWND_TOPMOST</td>
+                <td>Active-Raise Guard + Floating HUD</td>
+                <td>Native _NET_WM_STATE_ABOVE</td>
+                <td>Native pin / sticky IPC</td>
+              </tr>
+              <tr>
+                <td>17 Position Styles &amp; Multi-Monitor</td>
+                <td>Native + DWM border fix</td>
+                <td>Native AXPosition / AXSize</td>
+                <td>_NET_MOVERESIZE_WINDOW + _NET_WORKAREA</td>
+                <td>Native move/resize IPC</td>
+              </tr>
+              <tr>
+                <td>Ghost Opacity &amp; Click-Through</td>
+                <td>WS_EX_LAYERED + TRANSPARENT</td>
+                <td>Preserved (no capture hack)</td>
+                <td>_NET_WM_WINDOW_OPACITY</td>
+                <td>Compositor-dependent</td>
+              </tr>
+              <tr>
+                <td>Signed Auto-Updates</td>
+                <td>NSIS / MSI signed updater</td>
+                <td>Signed .app.tar.gz updater</td>
+                <td>Signed AppImage updater</td>
+                <td>Signed AppImage updater</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>PinDesk — Cross-Platform Desktop Window Pinning Studio · MIT License</span>
+      <span>Zero Screen Recording · Ed25519 Signed Releases</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const RELEASES_REPO = "minrahim1999/pindesk-releases";
+      const API_URL = "https://api.github.com/repos/" + RELEASES_REPO + "/releases/latest";
+      const FALLBACK_URL = "https://github.com/" + RELEASES_REPO + "/releases/latest";
+
+      function detectOS() {
+        const ua = (navigator.userAgent || "").toLowerCase();
+        const plat = (navigator.platform || "").toLowerCase();
+        if (plat.includes("mac") || ua.includes("mac os")) return "macos";
+        if (plat.includes("win") || ua.includes("windows")) return "windows";
+        if (plat.includes("linux") || ua.includes("linux")) return "linux";
+        return "macos";
+      }
+
+      function formatSize(bytes) {
+        if (!bytes || bytes <= 0) return "";
+        const mb = bytes / (1024 * 1024);
+        return mb >= 1 ? mb.toFixed(1) + " MB" : Math.round(bytes / 1024) + " KB";
+      }
+
+      function makeLink(label, url, sizeText, isPrimary) {
+        const a = document.createElement("a");
+        a.className = "dl-item" + (isPrimary ? " primary-dl" : "");
+        a.href = url;
+        const left = document.createElement("span");
+        left.textContent = label;
+        const right = document.createElement("span");
+        right.className = "dl-size";
+        right.textContent = sizeText;
+        a.appendChild(left);
+        a.appendChild(right);
+        return a;
+      }
+
+      const detected = detectOS();
+      const recCard = document.getElementById("card-" + detected);
+      if (recCard) recCard.classList.add("recommended");
+
+      fetch(API_URL, { headers: { Accept: "application/vnd.github+json" } })
+        .then(function (res) {
+          if (!res.ok) throw new Error("Release HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (release) {
+          const tag = release.tag_name || "v0.1.0";
+          const pubDate = release.published_at
+            ? new Date(release.published_at).toLocaleDateString(undefined, {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              })
+            : "";
+          const assets = Array.isArray(release.assets) ? release.assets : [];
+
+          const findAsset = function (fn) {
+            return assets.find(function (a) {
+              return a && typeof a.name === "string" && !a.name.endsWith(".sig") && fn(a.name);
+            });
+          };
+
+          const macDmg = findAsset(function (n) { return n.endsWith(".dmg"); });
+          const winExe = findAsset(function (n) { return n.endsWith(".exe"); });
+          const winMsi = findAsset(function (n) { return n.endsWith(".msi"); });
+          const linAppImage = findAsset(function (n) { return n.endsWith(".AppImage"); });
+          const linDeb = findAsset(function (n) { return n.endsWith(".deb"); });
+          const checksums = findAsset(function (n) { return n === "SHA256SUMS.txt"; });
+          const latestJson = findAsset(function (n) { return n === "latest.json"; });
+
+          document.getElementById("version-badge").textContent = "Release " + tag;
+          document.getElementById("release-date-pill").textContent =
+            tag + (pubDate ? " · " + pubDate : "");
+
+          // Populate macOS card
+          const macList = document.getElementById("dl-macos");
+          macList.innerHTML = "";
+          if (macDmg) {
+            macList.appendChild(
+              makeLink("Download " + macDmg.name, macDmg.browser_download_url, formatSize(macDmg.size), true)
+            );
+          } else {
+            macList.appendChild(makeLink("View macOS Release", release.html_url || FALLBACK_URL, "arm64", true));
+          }
+
+          // Populate Windows card
+          const winList = document.getElementById("dl-windows");
+          winList.innerHTML = "";
+          if (winExe) {
+            winList.appendChild(
+              makeLink("Download " + winExe.name, winExe.browser_download_url, formatSize(winExe.size), true)
+            );
+          }
+          if (winMsi) {
+            winList.appendChild(
+              makeLink("Download " + winMsi.name, winMsi.browser_download_url, formatSize(winMsi.size), !winExe)
+            );
+          }
+          if (!winExe && !winMsi) {
+            winList.appendChild(makeLink("View Windows Release", release.html_url || FALLBACK_URL, "x64", true));
+          }
+
+          // Populate Linux card
+          const linList = document.getElementById("dl-linux");
+          linList.innerHTML = "";
+          if (linAppImage) {
+            linList.appendChild(
+              makeLink("Download " + linAppImage.name, linAppImage.browser_download_url, formatSize(linAppImage.size), true)
+            );
+          }
+          if (linDeb) {
+            linList.appendChild(
+              makeLink("Download " + linDeb.name, linDeb.browser_download_url, formatSize(linDeb.size), !linAppImage)
+            );
+          }
+          if (!linAppImage && !linDeb) {
+            linList.appendChild(makeLink("View Linux Release", release.html_url || FALLBACK_URL, "x64", true));
+          }
+
+          // Primary Hero CTA for detected OS
+          const heroBtn = document.getElementById("hero-download-btn");
+          const heroLabel = document.getElementById("hero-download-label");
+          const heroMeta = document.getElementById("hero-meta");
+
+          let primaryAsset = macDmg;
+          let osName = "macOS (Apple Silicon)";
+          if (detected === "windows") {
+            primaryAsset = winExe || winMsi;
+            osName = "Windows (x64)";
+          } else if (detected === "linux") {
+            primaryAsset = linAppImage || linDeb;
+            osName = "Linux (x64)";
+          }
+
+          if (primaryAsset) {
+            heroBtn.href = primaryAsset.browser_download_url;
+            heroLabel.textContent = "Download for " + osName + " (" + tag + ")";
+            heroMeta.textContent =
+              primaryAsset.name +
+              " · " +
+              formatSize(primaryAsset.size) +
+              (pubDate ? " · Released " + pubDate : "") +
+              " · Signed Auto-Updates Included";
+          } else {
+            heroBtn.href = release.html_url || FALLBACK_URL;
+            heroLabel.textContent = "Download PinDesk " + tag;
+            heroMeta.textContent = tag + (pubDate ? " · Released " + pubDate : "");
+          }
+
+          if (checksums) document.getElementById("link-checksums").href = checksums.browser_download_url;
+          if (latestJson) document.getElementById("link-manifest").href = latestJson.browser_download_url;
+          if (release.html_url) document.getElementById("link-all-releases").href = release.html_url;
+          document.getElementById("release-summary").textContent =
+            "Latest release " + tag + " includes signed updater packages for macOS, Windows, and Linux.";
+        })
+        .catch(function () {
+          document.getElementById("hero-meta").textContent =
+            "Visit GitHub Releases for the latest signed macOS, Windows, and Linux installers.";
+          document.getElementById("release-date-pill").textContent = "GitHub Releases";
+        });
+    })();
+  </script>
+</body>
+</html>
