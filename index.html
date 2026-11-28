@@ -994,7 +994,7 @@
       </nav>
 
       <div class="nav-actions">
-        <span id="nav-version" class="nav-version mono">v0.1.0</span>
+        <span id="nav-version" class="nav-version mono">v0.1.1</span>
         <a href="#download" class="btn-nav">Download</a>
       </div>
     </div>
@@ -1016,7 +1016,7 @@
 
         <div class="hero-panel">
           <div class="hero-panel-meta">
-            <span id="version-badge" class="version-tag mono">Release v0.1.0</span>
+            <span id="version-badge" class="version-tag mono">Release v0.1.1</span>
             <span>Ed25519 signed</span>
           </div>
           <a id="hero-download-btn" href="#download" class="btn-primary">
@@ -1123,8 +1123,15 @@
                   <span class="asset-right mono">Latest</span>
                 </a>
               </div>
+              <div class="code-box" style="margin-top: 16px; margin-bottom: 0;">
+                <div class="code-box-head">
+                  <span>First launch on macOS (not notarized with Apple)</span>
+                  <button id="copy-mac-cmd-btn" type="button" class="copy-btn">Copy</button>
+                </div>
+                <pre id="mac-install-cmd">/usr/bin/xattr -dr com.apple.quarantine /Applications/PinDesk.app</pre>
+              </div>
               <p class="os-footnote">
-                First launch: grant Accessibility in System Settings → Privacy &amp; Security. Screen Recording permission is never requested.
+                Drag PinDesk into Applications, run the command above once to clear browser quarantine, then grant Accessibility in System Settings → Privacy &amp; Security. Screen Recording is never requested.
               </p>
             </div>
 
@@ -1470,16 +1477,21 @@
         });
       });
 
-      const copyBtn = document.getElementById("copy-cmd-btn");
-      copyBtn.addEventListener("click", function () {
-        const text = document.getElementById("verify-cmd").textContent || "";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () {
-            copyBtn.textContent = "Copied";
-            setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800);
-          });
-        }
-      });
+      function bindCopy(btnId, preId) {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          const text = (document.getElementById(preId)?.textContent || "").trim();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = "Copied";
+              setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+            });
+          }
+        });
+      }
+      bindCopy("copy-cmd-btn", "verify-cmd");
+      bindCopy("copy-mac-cmd-btn", "mac-install-cmd");
 
       function createAssetRow(asset, subtitle, isPrimary) {
         const a = document.createElement("a");
