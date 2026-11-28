@@ -207,7 +207,7 @@
 
     /* Hero — asymmetric left-aligned composition, calm space */
     .hero {
-      padding: 64px 0 48px;
+      padding-block: 64px 48px;
     }
 
     .hero-top {
@@ -420,7 +420,7 @@
 
     /* Sections */
     section {
-      padding: 72px 0;
+      padding-block: 72px;
       border-top: 1px solid var(--hairline);
       scroll-margin-top: 64px;
     }
@@ -888,7 +888,7 @@
     /* Footer */
     footer {
       border-top: 1px solid var(--hairline);
-      padding: 32px 0 48px;
+      padding-block: 32px 48px;
       font-size: 13px;
       color: var(--text-muted);
     }
@@ -932,7 +932,7 @@
 
       .nav {
         flex-wrap: wrap;
-        padding: 8px 0;
+        padding-block: 8px;
         gap: 8px;
       }
 
@@ -950,11 +950,11 @@
       }
 
       .hero {
-        padding: 40px 0 32px;
+        padding-block: 40px 32px;
       }
 
       section {
-        padding: 48px 0;
+        padding-block: 48px;
       }
 
       .spec-item {
@@ -965,6 +965,10 @@
       .stage-footer {
         flex-direction: column;
         align-items: flex-start;
+      }
+
+      .hud-strip {
+        flex-wrap: wrap;
       }
     }
 
@@ -994,7 +998,7 @@
       </nav>
 
       <div class="nav-actions">
-        <span id="nav-version" class="nav-version mono">v0.1.1</span>
+        <span id="nav-version" class="nav-version mono">v0.1.2</span>
         <a href="#download" class="btn-nav">Download</a>
       </div>
     </div>
@@ -1016,7 +1020,7 @@
 
         <div class="hero-panel">
           <div class="hero-panel-meta">
-            <span id="version-badge" class="version-tag mono">Release v0.1.1</span>
+            <span id="version-badge" class="version-tag mono">Release v0.1.2</span>
             <span>Ed25519 signed</span>
           </div>
           <a id="hero-download-btn" href="#download" class="btn-primary">
